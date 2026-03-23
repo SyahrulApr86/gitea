@@ -4,6 +4,25 @@ services:
       - default
       - shared
       - proxy
+  bridge-attach:
+    image: docker:cli
+    restart: "no"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: >
+      sh -ec '
+      project="${GITEA_COMPOSE_PROJECT:-gitea-app}";
+      for service in gitea runner; do
+        cid="";
+        until [ -n "$$cid" ]; do
+          cid="$$(docker ps -q \
+            --filter "label=com.docker.compose.project=$$project" \
+            --filter "label=com.docker.compose.service=$$service" | head -n 1)";
+          [ -n "$$cid" ] || sleep 1;
+        done;
+        docker network connect bridge "$$cid" 2>/dev/null || true;
+      done
+      '
 
 networks:
   shared:

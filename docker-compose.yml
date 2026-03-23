@@ -111,8 +111,9 @@ services:
       - GITEA_RUNNER_REGISTRATION_TOKEN=${GITEA_RUNNER_REGISTRATION_TOKEN}
       - GITEA_RUNNER_NAME=${GITEA_RUNNER_NAME}
       - GITEA_RUNNER_LABELS=${GITEA_RUNNER_LABELS}
-      - CONFIG_FILE=/config.yaml
+    entrypoint: ["/bin/sh", "/runner-entrypoint.sh"]
     volumes:
       - ${GITEA_RUNNER_DATA_PATH}:/data
       - /var/run/docker.sock:/var/run/docker.sock
-      - ./act_runner.yaml:/config.yaml:ro
+      - ./act_runner.yaml:/runner-config.template.yaml:ro
+      - ./runner-entrypoint.sh:/runner-entrypoint.sh:ro

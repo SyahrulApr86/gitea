@@ -3,10 +3,14 @@ log:
 
 runner:
   file: /data/.runner
+  capacity: __RUNNER_CAPACITY__
 
 cache:
   enabled: true
-  host: runner
+  dir: /data/cache
+  host: "__CACHE_HOST__"
+  port: __CACHE_PORT__
 
 container:
-  network: gitea-app_default
+  network: "__JOB_NETWORK__"
+  options: "__CONTAINER_OPTIONS__"

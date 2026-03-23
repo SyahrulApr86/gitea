@@ -96,7 +96,11 @@ docker compose exec gitea wget -qO- http://localhost:3000/api/v1/version
 - Actions is explicitly enabled at the instance level.
 - New repositories created from this config expose the `repo.actions` unit by default.
 - The `runner` service auto-registers itself on first boot by using `GITEA_RUNNER_REGISTRATION_TOKEN`.
-- [`act_runner.yaml`](./act_runner.yaml) pins job containers to `gitea-app_default` and uses the `runner` service as the cache host.
+- [`act_runner.yaml`](./act_runner.yaml) is used as a runtime template, while [`runner-entrypoint.sh`](./runner-entrypoint.sh) renders the final config inside the container.
+- In same-host lab mode, [`docker-compose.lab.yml`](./docker-compose.lab.yml) includes a one-shot `bridge-attach` helper that connects both `gitea` and `runner` to Docker's default `bridge` network after they start.
+- The runner now advertises its cache endpoint by IP instead of the Docker DNS name `runner`, which avoids the `lookup runner ... no such host` failure from nested BuildKit containers.
+- If `GITEA_RUNNER_CACHE_HOST` is left empty, the runner uses `GITEA_RUNNER_CACHE_ROUTE_TARGET` to detect the correct source IP to advertise for the cache server.
+- The default `GITEA_RUNNER_CONTAINER_OPTIONS` for same-host lab adds a legacy link to `gitea-app-gitea-1` so job containers on `bridge` can still resolve `http://gitea:3000/` during checkout.
 - For real HA, set a unique `GITEA_RUNNER_NAME` on each node even if the registration token stays the same.
 - For runners on a separate host, change `GITEA_RUNNER_INSTANCE_URL` to the public Gitea URL.
 - For same-host lab, if you do not have `gitea.precia.site` or an equivalent HTTPS domain pointing at this host, change `GITEA_DOMAIN` and `GITEA_ROOT_URL` in `.env` before relying on Actions or the container registry.
